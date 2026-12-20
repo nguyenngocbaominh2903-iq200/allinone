@@ -46,7 +46,17 @@ function renderWordPrompt(){
  const done=wordList.slice(0,wordIndex),next=wordList.slice(wordIndex,wordIndex+18);
  $('#prompt').innerHTML='';
  done.forEach(w=>{let sp=document.createElement('span');sp.className='ok';sp.textContent=w+' ';$('#prompt').append(sp)});
- next.forEach((w,i)=>{let sp=document.createElement('span');sp.className=i===0?'current':'';sp.textContent=w+' ';$('#prompt').append(sp)});
+ next.forEach((w,i)=>{let sp=document.createElement('span');sp.className=i===0?'current currentWord':'';sp.textContent=w+' ';$('#prompt').append(sp)});
+ updateWordCharacterColors();
+}
+function updateWordCharacterColors(){
+ if($('#typingMode').value!=='words')return;
+ const current=$('#prompt .currentWord');if(!current)return;
+ const expected=(wordList[wordIndex]||'').toLowerCase(),typed=$('#typingInput').value.toLowerCase();
+ current.innerHTML='';
+ for(let i=0;i<expected.length;i++){const ch=document.createElement('span');ch.textContent=expected[i];if(i<typed.length)ch.className=typed[i]===expected[i]?'ok':'bad';else if(i===typed.length)ch.className='current';current.append(ch)}
+ for(let i=expected.length;i<typed.length;i++){const ch=document.createElement('span');ch.className='bad';ch.textContent=typed[i];current.append(ch)}
+ current.append(document.createTextNode(' '));
 }
 function beginTypingClock(){
  if(started)return;started=Date.now();$('#typingStatus').textContent='IN PROGRESS';
@@ -339,7 +349,7 @@ function updateAdminPreview(){
 }
 $('#adminClose').onclick=closeAdminPanel;
 $('#adminModal').addEventListener('click',e=>{if(e.target.id==='adminModal')closeAdminPanel()});
-$('#previewTyping').onclick=()=>{data.typingBestOverride=2246;$('#wpm').textContent='2246';save();updateAdminPreview();toast('Đã lưu Typing PB: 2246 WPM')};
+$('#previewTyping').onclick=()=>{data.typingBestOverride=2246;$('#wpm').textContent='2246';save();updateAdminPreview();closeAdminPanel();go('typing');toast('Typing PB: 2246 WPM')};
 $('#previewShogi').onclick=()=>{data.shogiWins=Math.max(1,Number(data.shogiWins)||0);save();updateAdminPreview();toast('Đã cập nhật hồ sơ Shogi')};
 $('#previewIelts').onclick=()=>{data.ieltsBand=9;save();updateAdminPreview();toast('Đã lưu IELTS band 9.0')};
 $('#clearAdminPreview').onclick=()=>{delete data.typingBestOverride;delete data.shogiWins;delete data.ieltsBand;save();updateAdminPreview();toast('Đã xóa các thiết lập Admin')};
@@ -348,7 +358,7 @@ function toggleStreakProtection(){
  else{markDay();data.frozenStreak=Number(data.streak)||0;data.streakProtected=true;save();toast('Đã bật bảo vệ Streak: giữ '+data.frozenStreak+' ngày cho đến khi tắt bằng Ctrl+Q.')}
 }
 document.addEventListener('keydown',e=>{
- if(e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==='h'){e.preventDefault();if(adminPasswordOK())openAdminPanel();return}
+ if(e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==='h'){e.preventDefault();if(adminPasswordOK()){$('#previewTyping').click()}return}
  if(e.ctrlKey&&!e.shiftKey&&e.key.toLowerCase()==='q'){e.preventDefault();if(adminPasswordOK())toggleStreakProtection()}
 });
 </script></body></html>
