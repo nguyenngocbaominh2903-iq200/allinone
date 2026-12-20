@@ -22,7 +22,7 @@ function refresh(){markDay();let lvl=Math.floor((data.xp||0)/250)+1,progress=(da
 function renderDashboard(){refresh();let cal=$('#calendar');cal.innerHTML='';let now=new Date(),start=new Date(now);start.setDate(now.getDate()-34);for(let i=0;i<35;i++){let d=new Date(start);d.setDate(start.getDate()+i);let s=d.toLocaleDateString('en-CA'),el=document.createElement('div');el.className='day'+(data.days.includes(s)?' done':'');el.textContent=d.getDate();el.title=s;cal.append(el)}let ach=[['🚀','First steps',(data.xp||0)>=10],['⌨️','Typing starter',data.typing.length>0],['⚡','Speed 40+',data.typing.some(x=>x.wpm>=40)],['🧊','First solve',data.solves.length>0],['🔥','7-day streak',(data.longest||0)>=7],['🏅','1000 XP',(data.xp||0)>=1000]];$('#achievements').innerHTML=ach.map(a=>'<div class="tile"><div class="tileico">'+a[0]+'</div><h3>'+a[1]+'</h3><p>'+(a[2]?'Unlocked':'Keep going to unlock')+'</p></div>').join('')}
 $('#saveProfile').onclick=()=>{let n=$('#displayName').value.trim();if(!n)return toast('Enter a display name');data.name=n;save();toast('Profile saved')};$('#displayName').value=data.name||'';$('#exportData').onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='all-in-one-progress.json';a.click();URL.revokeObjectURL(a.href)};$('#resetData').onclick=()=>{if(confirm('Xóa toàn bộ dữ liệu đã lưu trên trình duyệt này?')){localStorage.removeItem(KEY);data=load();save();renderDashboard();toast('Local data reset')}};
 const texts={en:['Learning a new skill takes patience, curiosity, and consistent practice. Small improvements made every day can lead to remarkable progress over time.','Technology gives us new ways to explore ideas, communicate with people, and solve problems. The most useful tool is the one we learn to use thoughtfully.'],vi:['Mỗi ngày học thêm một điều mới là một cách tuyệt vời để tiến bộ. Sự kiên trì và tập trung sẽ giúp chúng ta đạt được những mục tiêu lớn.','Công nghệ mở ra nhiều cơ hội để khám phá kiến thức, kết nối mọi người và giải quyết vấn đề. Hãy sử dụng nó một cách thông minh và có trách nhiệm.'],fr:['La pratique régulière permet de développer de nouvelles compétences. Chaque petit progrès nous rapproche de nos objectifs.'],de:['Regelmäßiges Üben hilft uns, neue Fähigkeiten zu entwickeln. Jeder kleine Fortschritt bringt uns unseren Zielen näher.'],es:['Aprender algo nuevo requiere tiempo, curiosidad y práctica constante. Cada pequeño avance nos acerca a nuestras metas.'],ja:['毎日の練習を続けることで、新しい技能を身につけることができます。小さな進歩を大切にしましょう。'],zh:['每天坚持练习可以帮助我们掌握新的技能。每一点进步都让我们离目标更近。'],ko:['꾸준히 연습하면 새로운 기술을 배울 수 있습니다. 작은 발전도 소중하게 생각하세요.'],ru:['Регулярная практика помогает развивать новые навыки. Каждый небольшой шаг приближает нас к цели.'],ar:['يساعد التدريب المنتظم على تطوير مهارات جديدة وتحقيق الأهداف خطوة بخطوة.'],hi:['नियमित अभ्यास से हम नए कौशल सीख सकते हैं और अपने लक्ष्यों के करीब पहुँच सकते हैं।'],th:['การฝึกฝนอย่างสม่ำเสมอช่วยให้เราเรียนรู้ทักษะใหม่และพัฒนาได้ทุกวัน'],id:['Latihan yang konsisten membantu kita mengembangkan keterampilan baru dan mencapai tujuan.'],pt:['A prática regular ajuda a desenvolver novas competências e a alcançar objetivos.'],it:['La pratica costante aiuta a sviluppare nuove abilità e a raggiungere i propri obiettivi.'],nl:['Regelmatig oefenen helpt ons nieuwe vaardigheden te ontwikkelen en doelen te bereiken.'],tr:['Düzenli pratik yapmak yeni beceriler geliştirmemize ve hedeflerimize ulaşmamıza yardımcı olur.'],pl:['Regularna praktyka pomaga rozwijać nowe umiejętności i osiągać cele.'],uk:['Регулярна практика допомагає розвивати нові навички та досягати цілей.'],el:['Η τακτική εξάσκηση μας βοηθά να αναπτύξουμε νέες δεξιότητες και να πετύχουμε τους στόχους μας.']};
-let target='',started=0,tick=null,finished=false,wordList=[],wordIndex=0,wordErrors=0,wordCorrect=0;
+let target='',started=0,tick=null,finished=false,wordList=[],wordPool=[],wordIndex=0,wordErrors=0,wordCorrect=0;
 function makeText(){
  const l=$('#lang').value,base=texts[l]||texts.en,mode=$('#typingMode').value;
  let passage=Array(3).fill(0).map((_,i)=>base[i%base.length]).join(' ').toLowerCase();
@@ -30,8 +30,9 @@ function makeText(){
  if($('#difficulty').value==='hard')passage=passage+' '+passage;
  target=passage;wordList=passage.replace(/[^\p{L}\p{N}\s'-]/gu,' ').split(/\s+/).filter(Boolean);
  if(mode==='words'){
-   let pool=[...wordList];while(pool.length<60)pool=pool.concat(wordList);
-   wordList=pool.sort(()=>Math.random()-.5).slice(0,60);
+   wordPool=[...new Set((base.join(' ')+' '+passage).replace(/[^\p{L}\p{N}\s'-]/gu,' ').toLowerCase().split(/\s+/).filter(w=>w.length>0))];
+   if(!wordPool.length)wordPool=['practice','typing','learn','focus','skill'];
+   wordList=Array.from({length:60},()=>wordPool[Math.floor(Math.random()*wordPool.length)]);
    target=wordList.join(' ');
  }
  wordIndex=0;wordErrors=0;wordCorrect=0;$('#prompt').innerHTML='';
@@ -82,8 +83,14 @@ $('#typingInput').addEventListener('keydown',e=>{
  e.preventDefault();if(finished)return;
  const typed=$('#typingInput').value.trim().toLowerCase(),expected=(wordList[wordIndex]||'').toLowerCase();
  if(!typed)return;beginTypingClock();
- if(typed===expected){wordCorrect+=expected.length;wordIndex++;$('#typingInput').value='';renderWordPrompt();if(wordIndex>=wordList.length)finishTyping();}
- else{wordErrors+=Math.max(1,typed.length);$('#typingStatus').textContent='Chưa đúng từ — thử lại nhé';}
+ if(typed===expected){wordCorrect+=expected.length;}
+ else{wordErrors+=Math.max(expected.length,typed.length,1);}
+ wordIndex++;
+ if(wordIndex+20>=wordList.length){
+   for(let i=0;i<40;i++)wordList.push(wordPool[Math.floor(Math.random()*wordPool.length)]);
+ }
+ $('#typingInput').value='';renderWordPrompt();
+ $('#typingStatus').textContent='IN PROGRESS';
  updateTyping();
 });
 $('#typingInput').addEventListener('input',()=>{
