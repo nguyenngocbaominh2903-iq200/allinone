@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: allinone-api
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: allinone-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: FRONTEND_ORIGIN
+        value: https://allinone-u9um.onrender.com
+
+databases:
+  - name: allinone-db
+    plan: free
+    region: singapore
+    postgresMajorVersion: "18"
