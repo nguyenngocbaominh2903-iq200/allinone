@@ -89,10 +89,12 @@ function finishTyping(){
  $('#typingStatus').textContent='COMPLETED · RESULT SAVED';toast(latin?r.wpm.toFixed(1)+' WPM · '+r.accuracy+'% accuracy':r.cpm.toFixed(0)+' CPM · '+r.accuracy+'% accuracy');
 }
 $('#typingInput').addEventListener('keydown',e=>{
- if($('#typingMode').value!=='words'||e.key!==' ')return;
+ if($('#typingMode').value!=='words')return;
+ if(e.key==='Backspace'||e.key==='Delete'){e.preventDefault();return;}
+ if(e.key!==' '&&e.key!=='Enter')return;
  e.preventDefault();if(finished)return;
+ beginTypingClock();
  const typed=$('#typingInput').value.trim().toLowerCase(),expected=(wordList[wordIndex]||'').toLowerCase();
- if(!typed)return;beginTypingClock();
  if(typed===expected){wordCorrect+=expected.length;}
  else{wordErrors+=Math.max(expected.length,typed.length,1);}
  wordIndex++;
@@ -104,7 +106,8 @@ $('#typingInput').addEventListener('keydown',e=>{
  updateTyping();
 });
 $('#typingInput').addEventListener('input',()=>{
- if(finished||$('#typingMode').value==='words')return;
+ if(finished)return;
+ if($('#typingMode').value==='words'){beginTypingClock();updateWordCharacterColors();updateTyping();return;}
  beginTypingClock();updateTyping();if($('#typingInput').value.length>=target.length)finishTyping();
 });
 function renderTypingHistory(){$('#typingHistory').innerHTML=data.typing.length?data.typing.slice(0,8).map(r=>'<div class="listitem"><span>'+new Date(r.date).toLocaleString()+' · '+r.lang.toUpperCase()+'</span><b>'+(r.wpm?r.wpm.toFixed(1)+' WPM':r.cpm.toFixed(0)+' CPM')+' · '+r.accuracy+'%</b></div>').join(''):'<span class="muted">Chưa có kết quả.</span>'}
