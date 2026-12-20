@@ -84,6 +84,7 @@ $('#authForm').addEventListener('submit',async e=>{
   e.preventDefault();
   const email=$('#authEmail').value.trim().toLowerCase(),password=$('#authPassword').value;
   const displayName=$('#authName').value.trim()||email.split('@')[0];
+  const guestProgress=JSON.parse(localStorage.getItem(KEY)||'null');
   $('#authSubmit').disabled=true;
   try{
     const result=await api(authMode==='register'?'/api/register':'/api/login',{
@@ -91,7 +92,8 @@ $('#authForm').addEventListener('submit',async e=>{
     });
     localStorage.setItem('aio_server_token',result.token);
     currentAccount=result.user.email;
-    data=result.progress||{name:result.user.displayName,xp:0,days:[],typing:[],solves:[],longest:0};
+    data=(authMode==='register'&&guestProgress)?guestProgress:(result.progress||{name:result.user.displayName,xp:0,days:[],typing:[],solves:[],longest:0});
+    if(authMode==='register'&&guestProgress) await api('/api/progress',{method:'PUT',body:JSON.stringify({progress:data})});
     localStorage.setItem(KEY,JSON.stringify(data));
     updateAccountUI();refresh();renderDashboard();renderTypingHistory();renderSolves();
     $('#authPassword').value='';closeAuth();go('dashboard');
