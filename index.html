@@ -130,6 +130,8 @@ function shogiSteps(piece){
  if(piece.prom&&['S','N','L','P'].includes(piece.type))return shogiGoldSteps(piece.side);
  if(piece.type==='K')return [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
  if(piece.type==='G')return shogiGoldSteps(piece.side);
+ if(piece.prom&&piece.type==='R')return [[-1,-1],[-1,1],[1,-1],[1,1]];
+ if(piece.prom&&piece.type==='B')return [[-1,0],[1,0],[0,-1],[0,1]];
  if(piece.type==='S')return [[f,0],[f,-1],[f,1],[-f,-1],[-f,1]];
  if(piece.type==='N')return [[2*f,-1],[2*f,1]];
  if(piece.type==='P')return [[f,0]];
