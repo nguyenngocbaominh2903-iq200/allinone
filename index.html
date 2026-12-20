@@ -42,26 +42,90 @@ $$('.gametab').forEach(b=>b.onclick=()=>{game=b.dataset.game;$$('.gametab').forE
 const shogiStart=['香','桂','銀','金','王','金','銀','桂','香','・','飛','・','・','・','・','角','・','・','歩','歩','歩','歩','歩','歩','歩','歩','歩'];let shogi=Array(81).fill('・');function setupShogi(){shogi=Array(81).fill('・');for(let c=0;c<9;c++){shogi[c]=shogiStart[c];shogi[18+c]='歩';shogi[62+c]='歩';shogi[80-c]=shogiStart[c]}shogi[10]='角';shogi[16]='飛';shogi[64]='飛';shogi[70]='角';drawShogi()}function drawShogi(){let b=$('#shogiBoard');b.innerHTML=shogi.map((p,i)=>'<div class="cell">'+p+'</div>').join('')}$('#resetShogi').onclick=setupShogi;setupShogi();
 refresh();renderDashboard();
 
-/* Account and resilient navigation patch */
-let authMode='register',currentAccount=null;
-function readAccounts(){try{return JSON.parse(localStorage.getItem('aio_accounts_v1')||'{}')}catch{return {}}}
-function writeAccounts(a){localStorage.setItem('aio_accounts_v1',JSON.stringify(a))}
-async function hashPassword(p){const bytes=new TextEncoder().encode(p);const digest=await crypto.subtle.digest('SHA-256',bytes);return [...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-function openAuth(mode='register'){authMode=mode;$('#authTitle').textContent=mode==='register'?'Tạo tài khoản':'Đăng nhập';$('#authSubmit').textContent=mode==='register'?'Đăng ký':'Đăng nhập';$('#authNameWrap').style.display=mode==='register'?'block':'none';$('#authHint').textContent=mode==='register'?'Tạo tài khoản để lưu tiến trình trên trình duyệt này.':'Nhập email và mật khẩu đã đăng ký trên trình duyệt này.';$('#authModal').classList.add('open');$('#authLogout').style.display=currentAccount?'inline-flex':'none';}
+
+/* Server-backed accounts and progress */
+const API_BASE='https://allinone-api-7lkg.onrender.com';
+let authMode='register',currentAccount=null,saveTimer=null;
+const getToken=()=>localStorage.getItem('aio_server_token')||'';
+async function api(path,options={}) {
+  const headers={'Content-Type':'application/json',...(options.headers||{})};
+  const token=getToken(); if(token) headers.Authorization='Bearer '+token;
+  const response=await fetch(API_BASE+path,{...options,headers});
+  const body=await response.json().catch(()=>({}));
+  if(!response.ok) throw new Error(body.error||'Máy chủ chưa phản hồi.');
+  return body;
+}
+function openAuth(mode='register'){
+  authMode=mode;
+  $('#authTitle').textContent=mode==='register'?'Tạo tài khoản':'Đăng nhập';
+  $('#authSubmit').textContent=mode==='register'?'Đăng ký':'Đăng nhập';
+  $('#authNameWrap').style.display=mode==='register'?'block':'none';
+  $('#authHint').textContent=mode==='register'?'Tài khoản được lưu trên máy chủ, có thể đăng nhập trên thiết bị khác.':'Nhập email và mật khẩu đã đăng ký.';
+  $('#authModal').classList.add('open');
+  $('#authLogout').style.display=getToken()?'inline-flex':'none';
+}
 function closeAuth(){$('#authModal').classList.remove('open')}
-function updateAccountUI(){let label=currentAccount?(currentAccount.split('@')[0]):'Guest';$('#userMini').textContent=label;$('#avatarMini').textContent=(label[0]||'G').toUpperCase();$('#accountBtn').textContent=currentAccount?'Tài khoản: '+label:'Đăng nhập / Tạo tài khoản'}
-$('#accountBtn').onclick=()=>openAuth(currentAccount?'login':'register');
+function updateAccountUI(){
+  const label=currentAccount?(currentAccount.split('@')[0]):'Guest';
+  $('#userMini').textContent=label;
+  $('#avatarMini').textContent=(label[0]||'G').toUpperCase();
+  $('#accountBtn').textContent=currentAccount?'Tài khoản: '+label:'Đăng nhập / Tạo tài khoản';
+}
+$('#accountBtn').onclick=()=>openAuth(getToken()?'login':'register');
 $('#authClose').onclick=closeAuth;
 $('#authModal').addEventListener('click',e=>{if(e.target.id==='authModal')closeAuth()});
 $('#switchAuth').onclick=()=>openAuth(authMode==='register'?'login':'register');
-$('#authLogout').onclick=()=>{currentAccount=null;localStorage.removeItem('aio_current_account');data={name:'Guest',xp:0,days:[],typing:[],solves:[],longest:0};save();updateAccountUI();closeAuth();toast('Đã đăng xuất')};
-$('#authForm').addEventListener('submit',async e=>{e.preventDefault();const email=$('#authEmail').value.trim().toLowerCase(),password=$('#authPassword').value,name=$('#authName').value.trim()||email.split('@')[0];if(!email||password.length<8)return toast('Mật khẩu cần ít nhất 8 ký tự');let accounts=readAccounts(),hash=await hashPassword(password);if(authMode==='register'){if(accounts[email])return toast('Email này đã có tài khoản');accounts[email]={hash,name,data:{name,xp:0,days:[],typing:[],solves:[],longest:0}};writeAccounts(accounts);toast('Tạo tài khoản thành công')}else{if(!accounts[email]||accounts[email].hash!==hash)return toast('Email hoặc mật khẩu không đúng');toast('Đăng nhập thành công')}currentAccount=email;localStorage.setItem('aio_current_account',email);data=accounts[email].data||{name:accounts[email].name,xp:0,days:[],typing:[],solves:[],longest:0};updateAccountUI();save();closeAuth();$('#authPassword').value='';go('dashboard')});
-/* Persist progress to the active local account as well as the guest profile. */
-function save(){localStorage.setItem(KEY,JSON.stringify(data));if(currentAccount){let a=readAccounts();if(a[currentAccount]){a[currentAccount].data=data;a[currentAccount].name=data.name||a[currentAccount].name;writeAccounts(a)}}refresh()}
-const priorLoad=load;
-try{const remembered=localStorage.getItem('aio_current_account'),accounts=readAccounts();if(remembered&&accounts[remembered]){currentAccount=remembered;data=accounts[remembered].data||data;localStorage.setItem(KEY,JSON.stringify(data))}}catch{}
+$('#authLogout').onclick=()=>{
+  localStorage.removeItem('aio_server_token');currentAccount=null;
+  data={name:'Guest',xp:0,days:[],typing:[],solves:[],longest:0};
+  localStorage.setItem(KEY,JSON.stringify(data));updateAccountUI();refresh();renderDashboard();closeAuth();toast('Đã đăng xuất');
+};
+$('#authForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const email=$('#authEmail').value.trim().toLowerCase(),password=$('#authPassword').value;
+  const displayName=$('#authName').value.trim()||email.split('@')[0];
+  $('#authSubmit').disabled=true;
+  try{
+    const result=await api(authMode==='register'?'/api/register':'/api/login',{
+      method:'POST',body:JSON.stringify({email,password,displayName})
+    });
+    localStorage.setItem('aio_server_token',result.token);
+    currentAccount=result.user.email;
+    data=result.progress||{name:result.user.displayName,xp:0,days:[],typing:[],solves:[],longest:0};
+    localStorage.setItem(KEY,JSON.stringify(data));
+    updateAccountUI();refresh();renderDashboard();renderTypingHistory();renderSolves();
+    $('#authPassword').value='';closeAuth();go('dashboard');
+    toast(authMode==='register'?'Tạo tài khoản thành công!':'Đăng nhập thành công!');
+  }catch(err){toast(err.message)}
+  finally{$('#authSubmit').disabled=false}
+});
+function save(){
+  localStorage.setItem(KEY,JSON.stringify(data));refresh();
+  if(getToken()){
+    clearTimeout(saveTimer);
+    saveTimer=setTimeout(async()=>{
+      try{await api('/api/progress',{method:'PUT',body:JSON.stringify({progress:data})})}
+      catch(err){toast('Chưa đồng bộ được: '+err.message)}
+    },650);
+  }
+}
+async function restoreServerSession(){
+  const token=getToken();if(!token){updateAccountUI();return}
+  try{
+    const result=await api('/api/me');
+    currentAccount=result.user.email;data=result.progress||data;
+    localStorage.setItem(KEY,JSON.stringify(data));
+    updateAccountUI();refresh();renderDashboard();renderTypingHistory();renderSolves();
+  }catch(err){
+    localStorage.removeItem('aio_server_token');currentAccount=null;updateAccountUI();
+    toast('Phiên đăng nhập hết hạn. Hãy đăng nhập lại.');
+  }
+}
 updateAccountUI();
-/* Delegated fallback keeps page navigation and tiles clickable after dynamic updates. */
-document.addEventListener('click',e=>{const page=e.target.closest('[data-page]'),goBtn=e.target.closest('[data-go]');if(page){e.preventDefault();go(page.dataset.page)}else if(goBtn){e.preventDefault();go(goBtn.dataset.go)}});
-
+document.addEventListener('click',e=>{
+  const page=e.target.closest('[data-page]'),goBtn=e.target.closest('[data-go]');
+  if(page){e.preventDefault();go(page.dataset.page)}
+  else if(goBtn){e.preventDefault();go(goBtn.dataset.go)}
+});
+restoreServerSession();
 </script></body></html>
