@@ -168,10 +168,13 @@ function shogiPseudo(b,h,side){
   for(const [dr,dc] of shogiSteps(p))add(r+dr,c+dc);
   for(const [dr,dc] of shogiRayDirs(p)){let rr=r+dr,cc=c+dc;while(shogiInside(rr,cc)){if(!add(rr,cc))break;rr+=dr;cc+=dc}}
   if(!p.prom&&['P','L','N','S','B','R'].includes(p.type)){
-   const zone=side==='p'?r<=2:r>=6, last=side==='p'?0:8, second=side==='p'?1:7;
-   const can=zone||(side==='p'?Math.floor(out[out.length-1]?.to/9)===last:Math.floor(out[out.length-1]?.to/9)===last);
-   const must=(['P','L'].includes(p.type)&&((side==='p'&&r===last)||(side==='a'&&r===last)))|| (p.type==='N'&&((side==='p'&&r<=second)||(side==='a'&&r>=second)));
-   if(zone||must){const base=out.filter(m=>m.from===i&&m.to!==undefined);for(const m of base){const tr=Math.floor(m.to/9);if(zone||(p.type==='P'||p.type==='L')&&(side==='p'?tr===0:tr===8)||(p.type==='N'&&(side==='p'?tr<=1:tr>=7)))out.push({...m,prom:true})}}
+   const base=out.filter(m=>m.from===i&&m.to!==undefined);
+   for(const m of base){
+    const tr=Math.floor(m.to/9),inZone=side==='p'?(r<=2||tr<=2):(r>=6||tr>=6);
+    const dead=(p.type==='P'||p.type==='L')&&(side==='p'?tr===0:tr===8)||(p.type==='N'&&(side==='p'?tr<=1:tr>=7));
+    if(inZone||dead)out.push({...m,prom:true});
+    if(dead){const idx=out.indexOf(m);if(idx>=0)out.splice(idx,1)}
+   }
   }
  }
  for(let hi=0;hi<h[side].length;hi++){const type=h[side][hi];for(let to=0;to<81;to++){if(b[to])continue;const r=Math.floor(to/9),c=to%9;
@@ -218,7 +221,10 @@ function drawShogi(){
 function shogiClick(i){
  if(shogiOver||shogiThinking||shogiTurn!=='p')return;
  const move=shogiMoves.find(m=>m.to===i);
- if(move){let chosen={...move};if(!move.drop&&move.prom){if(!confirm('Phong cấp quân này?'))chosen.prom=false}
+ if(move){let chosen={...move};
+  if(!move.drop){const options=shogiMoves.filter(x=>x.from===move.from&&x.to===i),promote=options.find(x=>x.prom),piece=shogi[move.from],row=Math.floor(i/9);
+   if(promote){const mandatory=piece&&((['P','L'].includes(piece.type)&&row===0)||(piece.type==='N'&&row<=1));if(mandatory||confirm('Bạn muốn phong cấp quân này?'))chosen=promote;else chosen=options.find(x=>!x.prom)||move}
+  }
   shogiHistory.push(shogiCopyState());shogiDoMove(chosen,'p');return}
  if(shogiSelected?.hand){shogiMoves=shogiLegal('p').filter(m=>m.drop===shogiSelected.hand);if(shogiMoves.some(m=>m.to===i)){const m=shogiMoves.find(x=>x.to===i);shogiHistory.push(shogiCopyState());shogiDoMove(m,'p');return}}
  if(shogi[i]?.side==='p'){shogiSelected={from:i};shogiMoves=shogiLegal('p').filter(m=>m.from===i)}else{shogiSelected=null;shogiMoves=[]}
