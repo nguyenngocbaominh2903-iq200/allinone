@@ -119,6 +119,9 @@ app.put('/api/progress', auth, async (req, res) => {
       streak: Math.max(0, Math.min(400, Number(progress.streak) || 0)),
       streakProtected: progress.streakProtected === true,
       frozenStreak: Math.max(0, Math.min(400, Number(progress.frozenStreak) || 0)),
+      typingBestOverride: Math.max(0, Math.min(100000, Number(progress.typingBestOverride) || 0)),
+      shogiWins: Math.max(0, Math.min(1000000, Number(progress.shogiWins) || 0)),
+      ieltsBand: Math.max(0, Math.min(9, Number(progress.ieltsBand) || 0)),
       essay: typeof progress.essay === 'string' ? progress.essay.slice(0, 20000) : '',
       speakingNotes: typeof progress.speakingNotes === 'string' ? progress.speakingNotes.slice(0, 10000) : ''
     };
