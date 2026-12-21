@@ -228,7 +228,7 @@ function shogiPseudo(b,h,side){
  return out;
 }
 function shogiApply(st,m,side){
- const b=st.b,h={p:[...st.h.p],a:[...st.h.a]};
+ const b=st.b.map(p=>p?{...p}:null),h={p:[...st.h.p],a:[...st.h.a]};
  if(m.drop){h[side].splice(m.handIndex,1);b[m.to]={type:m.drop,side,prom:false}}
  else{const p=b[m.from];const target=b[m.to];if(target)h[side].push(target.type);b[m.to]={...p,prom:p.prom||m.prom};b[m.from]=null}
  return {b,h};
