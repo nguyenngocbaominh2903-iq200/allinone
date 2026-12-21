@@ -239,7 +239,7 @@ function shogiAttacked(b,sq,by){
  for(let i=0;i<81;i++){const p=b[i];if(!p||p.side!==by)continue;const pr=Math.floor(i/9),pc=i%9,dr=r-pr,dc=c-pc;
   if(shogiSteps(p).some(([x,y])=>x===dr&&y===dc))return true;
   if(shogiRayDirs(p).some(([x,y])=>{
-   if((x===0&&dc!==0)||(y===0&&dr!==0)||(x!==0&&y!==0&&Math.abs(dr)!==Math.abs(dc)))return false;
+   if((x===0&&dr!==0)||(y===0&&dc!==0)||(x!==0&&y!==0&&Math.abs(dr)!==Math.abs(dc)))return false;
    const n=Math.max(Math.abs(dr),Math.abs(dc));if(!n)return false;
    for(let k=1;k<n;k++)if(b[(pr+x*k)*9+pc+y*k])return false;
    return Math.sign(dr)===x&&Math.sign(dc)===y;
@@ -283,9 +283,15 @@ function shogiClick(i){
  drawShogi();
 }
 function shogiDoMove(m,side){
- const st=shogiApply(shogiCopyState(),m,side);shogi=st.b;shogiHands=st.h;shogiSelected=null;shogiMoves=[];shogiTurn=side==='p'?'a':'p';drawShogi();
+ if(shogiOver||shogiTurn!==side||(side==='p'&&shogiThinking))return false;
+ const legal=shogiLegal(side),valid=legal.find(x=>x.to===m.to&&x.from===m.from&&x.drop===m.drop&&!!x.prom===!!m.prom);
+ if(!valid){shogiStatus('Nước đi không hợp lệ. Hãy chọn lại quân và ô đích.');shogiSelected=null;shogiMoves=[];drawShogi();return false}
+ const st=shogiApply(shogiCopyState(),valid,side);
+ shogi=st.b;shogiHands=st.h;shogiSelected=null;shogiMoves=[];
+ shogiTurn=side==='p'?'a':'p';drawShogi();
  if(shogiTurn==='a'){shogiStatus('Máy đang suy nghĩ…');shogiThinking=true;drawShogi();setTimeout(shogiAiMove,280)}
- else{const legal=shogiLegal('p');if(!legal.length){shogiOver=true;shogiStatus(shogiInCheck(shogi,'p')?'Bạn bị chiếu bí. Máy thắng ván này.':'Bạn hết nước đi. Máy thắng ván này.')}else shogiStatus(shogiInCheck(shogi,'p')?'Bạn đang bị chiếu! Lượt của bạn.':'Lượt của bạn.')}
+ else{const next=shogiLegal('p');if(!next.length){shogiOver=true;shogiStatus(shogiInCheck(shogi,'p')?'Bạn bị chiếu bí. Máy thắng ván này.':'Bạn hết nước đi. Máy thắng ván này.')}else shogiStatus(shogiInCheck(shogi,'p')?'Bạn đang bị chiếu! Lượt của bạn.':'Lượt của bạn.')}
+ return true;
 }
 function shogiEvaluate(b,h,side){
  let score=0;for(let i=0;i<81;i++){const p=b[i];if(!p)continue;let v=SHOGI_VALUE[p.type]*(p.prom?1.35:1);const r=Math.floor(i/9),c=i%9;v+=Math.max(0,4-Math.abs(4-c))*2;if(p.side==='a')score+=v;else score-=v}
