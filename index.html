@@ -290,6 +290,7 @@ function shogiDoMove(m,side){
  const st=shogiApply(shogiCopyState(),valid,side);
  if(side==='p')shogiHistory.push(before);
  shogi=st.b;shogiHands=st.h;shogiSelected=null;shogiMoves=[];
+ if(side==='a')shogiThinking=false;
  shogiTurn=side==='p'?'a':'p';drawShogi();
  if(shogiTurn==='a'){shogiStatus('Máy đang suy nghĩ…');shogiThinking=true;drawShogi();const epoch=shogiEpoch;setTimeout(()=>{if(epoch===shogiEpoch&&shogiTurn==='a'&&shogiThinking)shogiAiMove(epoch)},280)}
  else{const next=shogiLegal('p');if(!next.length){shogiOver=true;shogiStatus(shogiInCheck(shogi,'p')?'Bạn bị chiếu bí. Máy thắng ván này.':'Bạn hết nước đi. Máy thắng ván này.')}else shogiStatus(shogiInCheck(shogi,'p')?'Bạn đang bị chiếu! Lượt của bạn.':'Lượt của bạn.')}
@@ -301,8 +302,8 @@ function shogiEvaluate(b,h,side){
  return side==='a'?score:-score;
 }
 function shogiAiMove(epoch=shogiEpoch){
- if(epoch!==shogiEpoch||shogiOver||shogiTurn!=='a'||!shogiThinking)return;const moves=shogiLegal('a');shogiThinking=false;
- if(!moves.length){shogiOver=true;shogiStatus(shogiInCheck(shogi,'a')?'Chiếu bí! Bạn thắng!':'Máy hết nước đi. Bạn thắng!');data.shogiWins=(Number(data.shogiWins)||0)+1;save();return}
+ if(epoch!==shogiEpoch||shogiOver||shogiTurn!=='a'||!shogiThinking)return;const moves=shogiLegal('a');
+ if(!moves.length){shogiThinking=false;shogiOver=true;shogiStatus(shogiInCheck(shogi,'a')?'Chiếu bí! Bạn thắng!':'Máy hết nước đi. Bạn thắng!');data.shogiWins=(Number(data.shogiWins)||0)+1;save();return}
  let best=-Infinity,choice=moves[0];const ranked=moves.map(m=>{const n=shogiApply(shogiCopyState(),m,'a');let val=shogiEvaluate(n.b,n.h,'a');if(shogiInCheck(n.b,'p'))val+=95;if(shogiInCheck(n.b,'a'))val-=180;const target=m.drop?null:shogi[m.to];if(target)val+=SHOGI_VALUE[target.type]*.7;val+=(Math.random()-.5)*18;return {m,val}}).sort((x,y)=>y.val-x.val);
  choice=ranked[0].m;shogiDoMove(choice,'a');
  if(shogiTurn==='p'&&!shogiLegal('p').length){shogiOver=true;shogiStatus(shogiInCheck(shogi,'p')?'Chiếu bí! Máy thắng ván này.':'Bạn không còn nước đi. Máy thắng ván này.');drawShogi()}
