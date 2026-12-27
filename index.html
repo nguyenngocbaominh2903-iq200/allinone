@@ -113,8 +113,6 @@ function applyAuthLanguage(code,mode=authMode){
  $('#authPassword').placeholder=t[8];
  $('#authCreate').textContent=mode==='register'?t[2]:t[3];
  $('#authModal .notice').textContent=t[11];
- const credit=$('#designer-credit');
- if(credit){credit.innerHTML=t[12]+' <span class="bao-minh">Bao Minh</span>';credit.setAttribute('aria-label',t[12]+' Bao Minh');}
 }
 function applySiteLanguage(code){
  const d=siteLanguages[code]||siteLanguages.en;
