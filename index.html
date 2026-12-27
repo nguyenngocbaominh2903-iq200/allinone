@@ -29,7 +29,7 @@ body.shogi-checkmate-shake{animation:shogi-screen-shake .62s ease-in-out}
 @media(prefers-reduced-motion:reduce){.shogi-cell.promotion-flash,.shogi-cell.ai-piece.promotion-flash,body.shogi-checkmate-shake,.shogi-promo-panel,.shogi-mate-panel{animation:none!important}}
 
 
-.designed-by{position:fixed!important;right:12px!important;bottom:12px!important;left:auto!important;top:auto!important;inset:auto 12px 12px auto!important;transform:translateZ(0)!important;z-index:2147483647!important;font:600 12px/1.4 Inter,system-ui,sans-serif;letter-spacing:.35px;color:var(--text,#e8edf7);text-shadow:0 0 7px #ffffff35;pointer-events:none;user-select:none}
+.designed-by{position:fixed!important;inset:auto 12px 12px auto!important;margin:0!important;z-index:2147483647!important;display:block!important;font:600 12px/1.4 Inter,system-ui,sans-serif;letter-spacing:.35px;color:var(--text,#e8edf7);text-shadow:0 0 7px #ffffff35;pointer-events:none;user-select:none}
 .designed-by .bao-minh{display:inline-block;font-weight:900;background:linear-gradient(90deg,#ff4d6d,#ff9f43,#ffe66d,#55e6a5,#45caff,#9b7bff,#ff65c5,#ff4d6d);background-size:300% 100%;background-clip:text;-webkit-background-clip:text;color:transparent;animation:baoMinhRainbow 4s linear infinite,baoMinhGlow 1.8s ease-in-out infinite alternate}
 @keyframes baoMinhRainbow{from{background-position:0% 50%}to{background-position:300% 50%}}
 @keyframes baoMinhGlow{from{filter:drop-shadow(0 0 2px #ff65c5aa)}to{filter:drop-shadow(0 0 7px #55caff) drop-shadow(0 0 13px #b46cffaa)}}
@@ -494,5 +494,5 @@ document.addEventListener('keydown',function(e){
  const blocked=e.key==='F12'||(e.ctrlKey&&e.shiftKey&&['i','j','c','k'].includes(k))||(e.ctrlKey&&!e.shiftKey&&!e.altKey&&k==='u');
  if(blocked){e.preventDefault();e.stopPropagation();}
 },true);
-document.addEventListener('DOMContentLoaded',()=>{const designerCredit=document.querySelector('.designed-by');if(designerCredit){document.documentElement.appendChild(designerCredit);designerCredit.style.setProperty('position','fixed','important');designerCredit.style.setProperty('right','12px','important');designerCredit.style.setProperty('bottom','12px','important');designerCredit.style.setProperty('left','auto','important');designerCredit.style.setProperty('top','auto','important');designerCredit.style.setProperty('inset','auto 12px 12px auto','important');designerCredit.style.setProperty('z-index','2147483647','important');}});
-</script><div class="designed-by" aria-label="Designed by Bao Minh">Designed by <span class="bao-minh">Bao Minh</span></div></body></html>
+
+</script><div id="designer-credit" class="designed-by" aria-label="Designed by Bao Minh">Designed by <span class="bao-minh">Bao Minh</span></div><script>(()=>{const el=document.getElementById("designer-credit");if(!el||!document.body)return;document.body.appendChild(el);el.style.setProperty("position","fixed","important");el.style.setProperty("inset","auto 12px 12px auto","important");el.style.setProperty("margin","0","important");el.style.setProperty("z-index","2147483647","important");})();</script></body></html>
