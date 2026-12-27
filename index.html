@@ -125,34 +125,45 @@ function finishTyping(){
  data.typing.unshift(r);data.typing=data.typing.slice(0,50);save();addXP(15,'Typing test completed');
  $('#typingStatus').textContent='COMPLETED · RESULT SAVED';toast(latin?r.wpm.toFixed(1)+' WPM · '+r.accuracy+'% accuracy':r.cpm.toFixed(0)+' CPM · '+r.accuracy+'% accuracy');
 }
-$('#typingInput').addEventListener('beforeinput',e=>{
- if($('#typingMode').value!=='words')return;
- if(e.inputType&&e.inputType.startsWith('delete'))e.preventDefault();
- if(e.inputType==='insertFromPaste'||e.inputType==='insertFromDrop')e.preventDefault();
-});
-$('#typingInput').addEventListener('paste',e=>{if($('#typingMode').value==='words')e.preventDefault()});
-$('#typingInput').addEventListener('cut',e=>{if($('#typingMode').value==='words')e.preventDefault()});
-$('#typingInput').addEventListener('keydown',e=>{
- if($('#typingMode').value!=='words')return;
- if(e.key==='Backspace'||e.key==='Delete'){e.preventDefault();return;}
- if(e.key!==' '&&e.key!=='Enter')return;
- e.preventDefault();if(finished)return;
+let typingComposing=false;
+function commitTypingWord(){
+ if(finished||$('#typingMode').value!=='words')return;
+ const field=$('#typingInput'),raw=field.value;
+ if(!raw.trim())return;
  beginTypingClock();
- const typed=$('#typingInput').value.trim().toLowerCase(),expected=(wordList[wordIndex]||'').toLowerCase();
+ const typed=raw.trim().toLowerCase(),expected=(wordList[wordIndex]||'').toLowerCase();
  const isCorrect=typed===expected;wordResults.push(isCorrect);
- if(isCorrect){wordCorrect+=expected.length;}
- else{wordErrors+=Math.max(expected.length,typed.length,1);}
+ if(isCorrect)wordCorrect+=expected.length;
+ else wordErrors+=Math.max(expected.length,typed.length,1);
  wordIndex++;
  if(wordIndex+20>=wordList.length){
    for(let i=0;i<40;i++)wordList.push(wordPool[Math.floor(Math.random()*wordPool.length)]);
  }
- $('#typingInput').value='';renderWordPrompt();
- $('#typingStatus').textContent='IN PROGRESS';
- updateTyping();
+ field.value='';renderWordPrompt();
+ $('#typingStatus').textContent='IN PROGRESS';updateTyping();
+}
+$('#typingInput').addEventListener('compositionstart',()=>{typingComposing=true});
+$('#typingInput').addEventListener('compositionend',()=>{
+ typingComposing=false;
+ setTimeout(()=>{if($('#typingMode').value==='words'&&/\s$/.test($('#typingInput').value))commitTypingWord();else{updateWordCharacterColors();updateTyping()}},0);
 });
-$('#typingInput').addEventListener('input',()=>{
+$('#typingInput').addEventListener('beforeinput',e=>{
+ if($('#typingMode').value==='words'&&(e.inputType==='insertFromPaste'||e.inputType==='insertFromDrop'))e.preventDefault();
+});
+$('#typingInput').addEventListener('paste',e=>{if($('#typingMode').value==='words')e.preventDefault()});
+$('#typingInput').addEventListener('cut',e=>{if($('#typingMode').value==='words')e.preventDefault()});
+$('#typingInput').addEventListener('keydown',e=>{
+ if($('#typingMode').value!=='words'||e.isComposing||typingComposing||e.keyCode===229)return;
+ if(e.key!==' '&&e.key!=='Enter')return;
+ e.preventDefault();commitTypingWord();
+});
+$('#typingInput').addEventListener('input',e=>{
  if(finished)return;
- if($('#typingMode').value==='words'){beginTypingClock();updateWordCharacterColors();updateTyping();return;}
+ if($('#typingMode').value==='words'){
+   beginTypingClock();
+   if(!e.isComposing&&!typingComposing&&/\s$/.test($('#typingInput').value)){commitTypingWord();return}
+   updateWordCharacterColors();updateTyping();return;
+ }
  beginTypingClock();updateTyping();if($('#typingInput').value.length>=target.length)finishTyping();
 });
 function renderTypingHistory(){$('#typingHistory').innerHTML=data.typing.length?data.typing.slice(0,8).map(r=>'<div class="listitem"><span>'+new Date(r.date).toLocaleString()+' · '+r.lang.toUpperCase()+'</span><b>'+(r.wpm?r.wpm.toFixed(1)+' WPM':r.cpm.toFixed(0)+' CPM')+' · '+r.accuracy+'%</b></div>').join(''):'<span class="muted">Chưa có kết quả.</span>'}
