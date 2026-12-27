@@ -79,6 +79,43 @@ const siteLanguages={
 };
 const siteLangNames=['English','Tiếng Việt','Français','Deutsch','Español','日本語','中文','한국어','Русский','العربية','हिन्दी','ไทย','Indonesia','Português','Italiano','Nederlands','Türkçe','Polski','Українська','Ελληνικά'];
 const siteLangCodes=['en','vi','fr','de','es','ja','zh','ko','ru','ar','hi','th','id','pt','it','nl','tr','pl','uk','el'];
+const authWords={
+en:['Log in','Sign up','Already have an account? Log in','No account yet? Create one','Display name','Email','Password','Account name','At least 8 characters','Enter your registered email and password.','Your account is saved on the server and can be used on other devices.','Your account and progress are saved on the server.','Designed by'],
+vi:['Đăng nhập','Đăng ký','Đã có tài khoản? Đăng nhập','Chưa có tài khoản? Tạo tài khoản mới','Tên hiển thị','Email','Mật khẩu','Tên tài khoản','Ít nhất 8 ký tự','Nhập email và mật khẩu đã đăng ký.','Tài khoản được lưu trên máy chủ và có thể dùng trên thiết bị khác.','Tài khoản và tiến trình được lưu trên máy chủ.','Thiết kế bởi'],
+fr:['Se connecter','S’inscrire','Déjà inscrit ? Se connecter','Pas encore de compte ? S’inscrire','Nom affiché','E-mail','Mot de passe','Nom du compte','Au moins 8 caractères','Saisissez votre e-mail et votre mot de passe.','Votre compte est enregistré sur le serveur et utilisable sur d’autres appareils.','Votre compte et votre progression sont enregistrés sur le serveur.','Conçu par'],
+de:['Anmelden','Registrieren','Schon ein Konto? Anmelden','Noch kein Konto? Konto erstellen','Anzeigename','E-Mail','Passwort','Kontoname','Mindestens 8 Zeichen','Gib deine registrierte E-Mail-Adresse und dein Passwort ein.','Dein Konto wird auf dem Server gespeichert und ist auf anderen Geräten verfügbar.','Dein Konto und Fortschritt werden auf dem Server gespeichert.','Entwickelt von'],
+es:['Iniciar sesión','Registrarse','¿Ya tienes cuenta? Inicia sesión','¿No tienes cuenta? Crea una','Nombre visible','Correo electrónico','Contraseña','Nombre de cuenta','Al menos 8 caracteres','Introduce tu correo y contraseña registrados.','Tu cuenta se guarda en el servidor y puedes usarla en otros dispositivos.','Tu cuenta y progreso se guardan en el servidor.','Diseñado por'],
+ja:['ログイン','新規登録','アカウントをお持ちですか？ログイン','アカウントをお持ちでないですか？新規登録','表示名','メールアドレス','パスワード','アカウント名','8文字以上','登録したメールアドレスとパスワードを入力してください。','アカウントはサーバーに保存され、他の端末でも利用できます。','アカウントと進捗はサーバーに保存されます。','制作'],
+zh:['登录','注册','已有账号？登录','还没有账号？创建账号','显示名称','电子邮件','密码','账户名称','至少 8 个字符','请输入注册时使用的邮箱和密码。','账户保存在服务器上，可在其他设备使用。','账户和学习进度保存在服务器上。','设计者'],
+ko:['로그인','가입하기','이미 계정이 있나요? 로그인','계정이 없나요? 새 계정 만들기','표시 이름','이메일','비밀번호','계정 이름','8자 이상','등록한 이메일과 비밀번호를 입력하세요.','계정은 서버에 저장되며 다른 기기에서도 사용할 수 있습니다.','계정과 진행 상황은 서버에 저장됩니다.','제작'],
+ru:['Войти','Зарегистрироваться','Уже есть аккаунт? Войти','Нет аккаунта? Создать','Отображаемое имя','Электронная почта','Пароль','Имя аккаунта','Не менее 8 символов','Введите зарегистрированные адрес электронной почты и пароль.','Аккаунт сохраняется на сервере и доступен на других устройствах.','Аккаунт и прогресс сохраняются на сервере.','Разработано'],
+ar:['تسجيل الدخول','إنشاء حساب','لديك حساب بالفعل؟ تسجيل الدخول','ليس لديك حساب؟ أنشئ حسابًا','اسم العرض','البريد الإلكتروني','كلمة المرور','اسم الحساب','8 أحرف على الأقل','أدخل البريد الإلكتروني وكلمة المرور المسجلين.','يُحفظ حسابك على الخادم ويمكن استخدامه على أجهزة أخرى.','يتم حفظ الحساب والتقدم على الخادم.','تصميم'],
+hi:['लॉग इन करें','साइन अप करें','पहले से खाता है? लॉग इन करें','खाता नहीं है? नया बनाएँ','प्रदर्शित नाम','ईमेल','पासवर्ड','खाते का नाम','कम से कम 8 अक्षर','अपना पंजीकृत ईमेल और पासवर्ड दर्ज करें।','आपका खाता सर्वर पर सहेजा जाएगा और अन्य उपकरणों पर उपलब्ध होगा।','आपका खाता और प्रगति सर्वर पर सहेजी जाती है।','द्वारा डिज़ाइन'],
+th:['เข้าสู่ระบบ','สมัครสมาชิก','มีบัญชีแล้ว? เข้าสู่ระบบ','ยังไม่มีบัญชี? สร้างบัญชี','ชื่อที่แสดง','อีเมล','รหัสผ่าน','ชื่อบัญชี','อย่างน้อย 8 ตัวอักษร','กรอกอีเมลและรหัสผ่านที่ลงทะเบียนไว้','บัญชีของคุณจะถูกบันทึกบนเซิร์ฟเวอร์และใช้ได้บนอุปกรณ์อื่น','บัญชีและความคืบหน้าบันทึกไว้บนเซิร์ฟเวอร์','ออกแบบโดย'],
+id:['Masuk','Daftar','Sudah punya akun? Masuk','Belum punya akun? Buat akun','Nama tampilan','Email','Kata sandi','Nama akun','Minimal 8 karakter','Masukkan email dan kata sandi terdaftar.','Akun disimpan di server dan dapat digunakan di perangkat lain.','Akun dan progres Anda disimpan di server.','Dirancang oleh'],
+pt:['Entrar','Criar conta','Já tem uma conta? Entrar','Ainda não tem conta? Criar conta','Nome de exibição','E-mail','Senha','Nome da conta','Pelo menos 8 caracteres','Insira o e-mail e a senha cadastrados.','Sua conta é salva no servidor e pode ser usada em outros dispositivos.','Sua conta e seu progresso são salvos no servidor.','Projetado por'],
+it:['Accedi','Registrati','Hai già un account? Accedi','Non hai un account? Creane uno','Nome visualizzato','E-mail','Password','Nome account','Almeno 8 caratteri','Inserisci l’e-mail e la password registrate.','Il tuo account viene salvato sul server ed è disponibile su altri dispositivi.','Il tuo account e i progressi sono salvati sul server.','Progettato da'],
+nl:['Inloggen','Registreren','Heb je al een account? Inloggen','Nog geen account? Account maken','Weergavenaam','E-mail','Wachtwoord','Accountnaam','Minimaal 8 tekens','Voer je geregistreerde e-mailadres en wachtwoord in.','Je account wordt op de server opgeslagen en is op andere apparaten beschikbaar.','Je account en voortgang worden op de server opgeslagen.','Ontworpen door'],
+tr:['Giriş yap','Kayıt ol','Zaten hesabın var mı? Giriş yap','Hesabın yok mu? Hesap oluştur','Görünen ad','E-posta','Şifre','Hesap adı','En az 8 karakter','Kayıtlı e-posta adresini ve şifreni gir.','Hesabın sunucuda saklanır ve diğer cihazlarda kullanılabilir.','Hesabın ve ilerlemen sunucuda saklanır.','Tasarlayan'],
+pl:['Zaloguj się','Zarejestruj się','Masz już konto? Zaloguj się','Nie masz konta? Utwórz konto','Nazwa wyświetlana','E-mail','Hasło','Nazwa konta','Co najmniej 8 znaków','Wpisz zarejestrowany adres e-mail i hasło.','Konto jest zapisywane na serwerze i dostępne na innych urządzeniach.','Konto i postępy są zapisywane na serwerze.','Projekt'],
+uk:['Увійти','Зареєструватися','Вже маєте акаунт? Увійти','Немає акаунта? Створити','Ім’я для показу','Електронна пошта','Пароль','Назва акаунта','Щонайменше 8 символів','Введіть зареєстровану електронну пошту та пароль.','Акаунт зберігається на сервері й доступний на інших пристроях.','Акаунт і прогрес зберігаються на сервері.','Розроблено'],
+el:['Σύνδεση','Εγγραφή','Έχετε ήδη λογαριασμό; Συνδεθείτε','Δεν έχετε λογαριασμό; Δημιουργήστε έναν','Όνομα εμφάνισης','Ηλεκτρονικό ταχυδρομείο','Κωδικός πρόσβασης','Όνομα λογαριασμού','Τουλάχιστον 8 χαρακτήρες','Εισαγάγετε το καταχωρισμένο email και τον κωδικό πρόσβασής σας.','Ο λογαριασμός αποθηκεύεται στον διακομιστή και είναι διαθέσιμος σε άλλες συσκευές.','Ο λογαριασμός και η πρόοδός σας αποθηκεύονται στον διακομιστή.','Σχεδιάστηκε από']
+};
+function applyAuthLanguage(code,mode=authMode){
+ const t=authWords[code]||authWords.en;
+ $('#authTitle').textContent=mode==='register'?t[1]:t[0];
+ $('#authSubmit').textContent=mode==='register'?t[1]:t[0];
+ $('#authHint').textContent=mode==='register'?t[10]:t[9];
+ $('#authNameWrap label').textContent=t[4];
+ $('label[for="authEmail"]').textContent=t[5];
+ $('label[for="authPassword"]').textContent=t[6];
+ $('#authName').placeholder=t[7];
+ $('#authPassword').placeholder=t[8];
+ $('#authCreate').textContent=mode==='register'?t[2]:t[3];
+ $('#authModal .notice').textContent=t[11];
+ const credit=$('#designer-credit');
+ if(credit){credit.innerHTML=t[12]+' <span class="bao-minh">Bao Minh</span>';credit.setAttribute('aria-label',t[12]+' Bao Minh');}
+}
 function applySiteLanguage(code){
  const d=siteLanguages[code]||siteLanguages.en;
  const vi=code==='vi';
@@ -162,6 +199,7 @@ function applySiteLanguage(code){
  $('#languageDescription').textContent=d.desc;$('#languageLabel').textContent=d.label;$('#saveLanguage').textContent=d.save;$('#languageNote').textContent=d.note;
  const activePage=$$('.page').find(el=>el.classList.contains('active'));const activeId=activePage?activePage.id.replace('page-',''):'home';const pageIndex={home:-1,typing:1,ielts:2,rubik:3,games:4,shogi:5,dashboard:6,settings:-2}[activeId];$('#pageTitle').textContent=activeId==='settings'?d.title:(activeId==='home'?d.home:(d.nav[pageIndex]||pages[activeId]?.[1]||d.title));
  $('#profileBtn').textContent=d.profile;$('#accountBtn').textContent=d.login;$('#authLogout').textContent=d.logout;
+ applyAuthLanguage(code,authMode);
  document.documentElement.lang=code;
  document.title='All-in-One | '+d.settings;
 }
@@ -504,10 +542,8 @@ async function api(path,options={}) {
 }
 function openAuth(mode='register'){
   authMode=mode;
-  $('#authTitle').textContent=mode==='register'?'Tạo tài khoản':'Đăng nhập';
-  $('#authSubmit').textContent=mode==='register'?'Đăng ký':'Đăng nhập';
   $('#authNameWrap').style.display=mode==='register'?'block':'none';
-  $('#authHint').textContent=mode==='register'?'Tài khoản được lưu trên máy chủ, có thể đăng nhập trên thiết bị khác.':'Nhập email và mật khẩu đã đăng ký.';
+  applyAuthLanguage(localStorage.getItem('aio_site_language')||'en',mode);
   $('#authModal').classList.add('open');
   $('#authLogout').style.display=getToken()?'inline-flex':'none';
 }
@@ -519,7 +555,7 @@ function updateAccountUI(){
   const signedIn=!!currentAccount||!!getToken();
   $('#accountBtn').style.display=signedIn?'none':'';
   $('#authLogout').style.display=signedIn?'inline-flex':'none';
-  $('#accountBtn').textContent='Đăng nhập';
+  $('#accountBtn').textContent=(siteLanguages[localStorage.getItem('aio_site_language')||'en']||siteLanguages.en).login;
 }
 $('#accountBtn').onclick=()=>openAuth('login');$('#accountBtn').addEventListener('pointerenter',warmAuthApi,{passive:true});$('#accountBtn').addEventListener('focus',warmAuthApi);
 $('#authClose').onclick=closeAuth;
@@ -582,6 +618,7 @@ document.addEventListener('click',e=>{
   else if(goBtn){e.preventDefault();go(goBtn.dataset.go)}
 });
 restoreServerSession();
+document.addEventListener('DOMContentLoaded',()=>applySiteLanguage(localStorage.getItem('aio_site_language')||'en'));
 
 // Admin shortcuts: profile management; the shortcut password is a convenience lock, not secure server-side authorization.
 function adminPasswordOK(){const p=window.prompt('Nhập mật khẩu Admin');if(p===null)return false;if(p!=='Minh2903'){toast('Mật khẩu không đúng');return false}return true}
