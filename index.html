@@ -645,11 +645,19 @@ document.addEventListener('keydown',e=>{
 });
 
 // Deter casual opening of browser developer tools and page source.
-// Client-side deterrent only; not a security boundary.
+// Client-side deterrent only; browser menus and external tools cannot be locked by a website.
 document.addEventListener('keydown',function(e){
  const k=(e.key||'').toLowerCase();
- const blocked=e.key==='F12'||(e.ctrlKey&&e.shiftKey&&['i','j','c','k'].includes(k))||(e.ctrlKey&&!e.shiftKey&&!e.altKey&&k==='u');
- if(blocked){e.preventDefault();e.stopPropagation();}
+ const mod=e.ctrlKey||e.metaKey;
+ const blocked=e.key==='F12'||
+   (mod&&e.shiftKey&&['i','j','c','k','m'].includes(k))||
+   (mod&&!e.shiftKey&&!e.altKey&&k==='u')||
+   (e.metaKey&&e.altKey&&['i','j','c'].includes(k));
+ if(blocked){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();}
+},true);
+document.addEventListener('contextmenu',function(e){
+ e.preventDefault();
+ e.stopPropagation();
 },true);
 
 </script><div id="designer-credit" class="designed-by" aria-label="Designed by Bao Minh">Designed by <span class="bao-minh">Bao Minh</span></div></body></html>
