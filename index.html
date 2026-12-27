@@ -81,6 +81,81 @@ const siteLangNames=['English','Tiếng Việt','Français','Deutsch','Español'
 const siteLangCodes=['en','vi','fr','de','es','ja','zh','ko','ru','ar','hi','th','id','pt','it','nl','tr','pl','uk','el'];
 function applySiteLanguage(code){
  const d=siteLanguages[code]||siteLanguages.en;
+ const vi=code==='vi';
+ const viUi=[
+ ['#page-home .hero .eyebrow','MỘT NƠI · VÔ VÀN KHẢ NĂNG'],
+ ['#page-home .hero h2','Hãy biến mỗi lần truy cập<br>thành một bước tiến.'],
+ ['#page-home .hero .btn','Bắt đầu ngay →'],
+ ['#page-home .grid .card:nth-child(1) .muted.small:first-child','TỔNG ĐIỂM KINH NGHIỆM'],
+ ['#page-home .grid .card:nth-child(1) .muted.small:last-child','Cấp độ'],
+ ['#page-home .grid .card:nth-child(2) .muted.small:first-child','CHUỖI NGÀY HIỆN TẠI'],
+ ['#page-home .grid .card:nth-child(3) .muted.small:first-child','KỶ LỤC LUYỆN GÕ'],
+ ['#page-home .grid .card:nth-child(3) .muted.small:last-child','WPM · Tất cả ngôn ngữ'],
+ ['#page-home .sectionhead .eyebrow','CHỌN HÀNH TRÌNH CỦA BẠN'],
+ ['#page-home .sectionhead h2','Khám phá không gian học tập'],
+ ['#page-home .tiles .tile:nth-child(1) p','Tốc độ, độ chính xác và luyện tập đa ngôn ngữ.'],
+ ['#page-home .tiles .tile:nth-child(2) p','Luyện tập Đọc, Nghe, Nói và Viết.'],
+ ['#page-home .tiles .tile:nth-child(3) p','Ghi chú CFOP, thư viện công thức và đồng hồ giải.'],
+ ['#page-home .tiles .tile:nth-child(4) p','Cờ vua, Sudoku, cờ caro và câu đố.'],
+ ['#page-home .tiles .tile:nth-child(5) p','Khám phá bàn cờ Shogi 9×9 của Nhật Bản.'],
+ ['#page-home .tiles .tile:nth-child(6) p','Xem tiến độ, hoạt động và thành tích của bạn.'],
+ ['#page-typing .sectionhead .eyebrow','TẬP TRUNG · NHỊP ĐỘ · THÀNH THẠO'],
+ ['#page-typing .tag','KỶ LỤC CÁ NHÂN TRÊN THIẾT BỊ'],
+ ['#newText','↻ Văn bản mới'],
+ ['#typingStatus','SẴN SÀNG · GÕ ĐỂ BẮT ĐẦU'],
+ ['#page-typing .clock-label','THỜI GIAN CÒN LẠI'],
+ ['#page-typing .typing-prompt-label span:first-child','ĐOẠN VĂN'],
+ ['#page-typing .typing-prompt-label .muted','Tập trung vào độ chính xác và nhịp gõ'],
+ ['#page-typing .typing-entry-label span:first-child','NỘI DUNG CỦA BẠN'],
+ ['#page-typing .typing-entry-label .muted','Bắt đầu gõ để tính giờ'],
+ ['#restartTyping','↻ Làm lại bài kiểm tra'],
+ ['#page-ielts .eyebrow','LUYỆN TẬP ĐỂ TIẾN BỘ'],
+ ['#page-ielts > h2','Trung tâm IELTS'],
+ ['#page-ielts .skilltab[data-skill="reading"]','Đọc'],
+ ['#page-ielts .skilltab[data-skill="listening"]','Nghe'],
+ ['#page-ielts .skilltab[data-skill="speaking"]','Nói'],
+ ['#page-ielts .skilltab[data-skill="writing"]','Viết'],
+ ['#page-rubik .eyebrow','XOAY THÔNG MINH HƠN'],
+ ['#page-rubik > h2','Trung tâm Rubik'],
+ ['#page-rubik > p','Đồng hồ, lịch sử giải và ghi chú học CFOP.'],
+ ['#page-rubik .tag','ĐỒNG HỒ PHÍM CÁCH'],
+ ['#page-rubik label b','✓ Thời gian quan sát +15 giây'],
+ ['#rubikStart','Bắt đầu / Dừng'],
+ ['#rubikReset','Đặt lại'],
+ ['#page-rubik .card h3','Thống kê lượt giải'],
+ ['#page-rubik .card.full h3','Thư viện học tập'],
+ ['#page-games .eyebrow','SUY NGHĨ · CHƠI · LẶP LẠI'],
+ ['#page-games > h2','Khu trò chơi'],
+ ['#page-games .gametab[data-game="ttt"]','Cờ caro'],
+ ['#page-games .gametab[data-game="sudoku"]','Sudoku'],
+ ['#page-games .gametab[data-game="quiz"]','Đố vui kiến thức'],
+ ['#page-games .gametab[data-game="chess"]','Bàn cờ vua'],
+ ['#page-shogi .eyebrow','CỜ NHẬT BẢN · ĐẤU VỚI MÁY'],
+ ['#page-shogi > h2','Shogi · 将棋'],
+ ['#page-dashboard .eyebrow','HÀNH TRÌNH CỦA BẠN'],
+ ['#page-dashboard > h2','Bảng điều khiển cá nhân'],
+ ['#page-dashboard .card.full h3','Lịch hoạt động'],
+ ['#page-dashboard label[for="displayName"]','Tên hiển thị'],
+ ['#saveProfile','Lưu hồ sơ'],
+ ['#exportData','Xuất dữ liệu'],
+ ['#resetData','Xóa dữ liệu trên thiết bị'],
+ ['#typingLanguageHeading','Ngôn ngữ bài luyện gõ'],
+ ['#typingLanguageDescription','Chọn ngôn ngữ của từ và đoạn văn trong phần Luyện gõ. Thiết lập này không thay đổi ngôn ngữ giao diện website.'],
+ ['#typingLanguageLabel','Ngôn ngữ nội dung luyện gõ'],
+ ['#typingLanguageNote','Thiết lập này độc lập với ngôn ngữ website bên dưới.'],
+ ['#languageHeading','Ngôn ngữ website'],
+ ['#languageLabel','Ngôn ngữ hiển thị'],
+ ['#saveLanguage','Lưu ngôn ngữ'],
+ ['#authNameWrap label','Tên hiển thị'],
+ ['#authModal .notice','Tài khoản và tiến trình được lưu trên máy chủ, có thể đăng nhập trên thiết bị khác.'],
+ ['#authCreate','Chưa có tài khoản? Tạo tài khoản mới']
+ ];
+ if(!window.__aioUiOriginals)window.__aioUiOriginals=new Map();
+ viUi.forEach(([selector,value])=>{
+  const el=$(selector);if(!el)return;
+  if(!window.__aioUiOriginals.has(selector))window.__aioUiOriginals.set(selector,el.innerHTML);
+  el.innerHTML=vi?value:window.__aioUiOriginals.get(selector);
+ });
  const nav=$$('#nav .navtxt');nav.forEach((el,i)=>{if(d.nav[i])el.textContent=d.nav[i]});
  $('#settingsBtn').textContent='⚙ '+d.settings;$('#settingsBtn').title=d.settings;
  $('#settingsEyebrow').textContent=d.pref;$('#settingsHeading').textContent=d.title;$('#languageHeading').textContent=d.language;
@@ -414,8 +489,9 @@ refresh();renderDashboard();
 
 /* Server-backed accounts and progress */
 const API_BASE='https://allinone-api-7lkg.onrender.com';
-let authMode='login',currentAccount=null,saveTimer=null;
+let authMode='login',currentAccount=null,saveTimer=null,authWarmPromise=null;
 const getToken=()=>localStorage.getItem('aio_server_token')||'';
+function warmAuthApi(){if(authWarmPromise)return authWarmPromise;authWarmPromise=fetch(API_BASE+'/health',{cache:'no-store'}).catch(()=>null).finally(()=>{authWarmPromise=null});return authWarmPromise;}
 async function api(path,options={}) {
   const headers={'Content-Type':'application/json',...(options.headers||{})};
   const token=getToken(); if(token) headers.Authorization='Bearer '+token;
@@ -445,7 +521,7 @@ function updateAccountUI(){
   $('#authLogout').style.display=signedIn?'inline-flex':'none';
   $('#accountBtn').textContent='Đăng nhập';
 }
-$('#accountBtn').onclick=()=>openAuth('login');
+$('#accountBtn').onclick=()=>openAuth('login');$('#accountBtn').addEventListener('pointerenter',warmAuthApi,{passive:true});$('#accountBtn').addEventListener('focus',warmAuthApi);
 $('#authClose').onclick=closeAuth;
 $('#authCreate').onclick=()=>openAuth(authMode==='login'?'register':'login');
 $('#authModal').addEventListener('click',e=>{if(e.target.id==='authModal')closeAuth()});
@@ -462,6 +538,7 @@ $('#authForm').addEventListener('submit',async e=>{
   const guestProgress=JSON.parse(localStorage.getItem(KEY)||'null');
   $('#authSubmit').disabled=true;
   try{
+    const warming=authWarmPromise;if(warming)await warming;
     const result=await api(authMode==='register'?'/api/register':'/api/login',{
       method:'POST',body:JSON.stringify({email,password,displayName})
     });
