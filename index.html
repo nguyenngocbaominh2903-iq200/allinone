@@ -393,7 +393,9 @@ function updateAccountUI(){
   const label=currentAccount?(currentAccount.split('@')[0]):'Guest';
   $('#userMini').textContent=label;
   $('#avatarMini').textContent=(label[0]||'G').toUpperCase();
-  $('#accountBtn').textContent=currentAccount?'Tài khoản: '+label:'Đăng nhập / Tạo tài khoản';
+  const signedIn=!!currentAccount||!!getToken();
+  $('#accountBtn').style.display=signedIn?'none':'';
+  $('#accountBtn').textContent='Đăng nhập / Tạo tài khoản';
 }
 $('#accountBtn').onclick=()=>openAuth(getToken()?'login':'register');
 $('#authClose').onclick=closeAuth;
