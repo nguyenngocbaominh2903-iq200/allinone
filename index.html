@@ -199,7 +199,7 @@ function applySiteLanguage(code){
  $('#languageDescription').textContent=d.desc;$('#languageLabel').textContent=d.label;$('#saveLanguage').textContent=d.save;$('#languageNote').textContent=d.note;
  const activePage=$$('.page').find(el=>el.classList.contains('active'));const activeId=activePage?activePage.id.replace('page-',''):'home';const pageIndex={home:-1,typing:1,ielts:2,rubik:3,games:4,shogi:5,dashboard:6,settings:-2}[activeId];$('#pageTitle').textContent=activeId==='settings'?d.title:(activeId==='home'?d.home:(d.nav[pageIndex]||pages[activeId]?.[1]||d.title));
  $('#profileBtn').textContent=d.profile;$('#accountBtn').textContent=d.login;$('#authLogout').textContent=d.logout;
- applyAuthLanguage(code,authMode);
+ applyAuthLanguage(code,window.__aioAuthMode||'login');
  document.documentElement.lang=code;
  document.title='All-in-One | '+d.settings;
 }
@@ -541,7 +541,7 @@ async function api(path,options={}) {
   return body;
 }
 function openAuth(mode='register'){
-  authMode=mode;
+  authMode=mode;window.__aioAuthMode=mode;
   $('#authNameWrap').style.display=mode==='register'?'block':'none';
   applyAuthLanguage(localStorage.getItem('aio_site_language')||'en',mode);
   $('#authModal').classList.add('open');
